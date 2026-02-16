@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Enable DCAN1 (can0) on BeagleBone Black using pins:
+ *  - P9_24: uart1_txd.d_can1_rx (mux mode 2)
+ *  - P9_26: uart1_rxd.d_can1_tx (mux mode 2)
+ */
+
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/pinctrl/am33xx.h>
+
+/*
+ * Helper to show loaded overlays under: /proc/device-tree/chosen/overlays/
+ */
+&{/chosen} {
+	overlays {
+		BB-DCAN1-00A0.kernel = __TIMESTAMP__;
+	};
+};
+
+/*
+ * Free up the pins used by the overlay from the pinmux helpers.
+ * (These nodes are provided by the *-univ dtsi)
+ */
+&ocp {
+	P9_24_pinmux { status = "disabled"; }; /* P9_24: uart1_txd.d_can1_rx */
+	P9_26_pinmux { status = "disabled"; }; /* P9_26: uart1_rxd.d_can1_tx */
+};
+
+&am33xx_pinmux {
+	bb_dcan1_pins: pinmux_bb_dcan1_pins {
+		pinctrl-single,pins = <
+			0x184 (PIN_INPUT_PULLUP | MUX_MODE2)  /* P9_24: uart1_txd.d_can1_rx */
+			0x180 (PIN_OUTPUT_PULLUP | MUX_MODE2) /* P9_26: uart1_rxd.d_can1_tx */
+		>;
+	};
+};
+
+&dcan1 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&bb_dcan1_pins>;
+};
