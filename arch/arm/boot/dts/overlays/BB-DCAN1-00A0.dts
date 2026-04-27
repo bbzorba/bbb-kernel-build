@@ -37,6 +37,13 @@
 	};
 };
 
+/*
+ * DCAN1 is exposed as can0 in Linux.
+ * After loading this overlay, configure bitrate from userspace before bringing up the interface:
+ *   ip link set can0 type can bitrate 500000
+ *   ip link set can0 up
+ * Supported bitrates depend on the CAN transceiver connected to P9_24/P9_26.
+ */
 &dcan1 {
 	status = "okay";
 	pinctrl-names = "default";
